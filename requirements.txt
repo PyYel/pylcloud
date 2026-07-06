@@ -9,6 +9,7 @@ opensearch-py
 requests-aws4auth
 nltk
 botocore[crt]
+openai
 
 # For testing
 python-dotenv==1.0.1

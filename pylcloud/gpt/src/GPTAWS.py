@@ -378,7 +378,7 @@ class GPTAWS(GPT):
         thinking_allowed: Optional[bool] = None,
         thinking_budget: int = 8000,
         thinking_effort: Literal["low", "medium", "high"] = "low",
-    ) -> Generator[Optional[GPTMessage]]:
+    ) -> Generator[Union[str, Optional[GPTMessage]]]:
         """
         Streaming text generation.
 
@@ -474,7 +474,7 @@ class GPTAWS(GPT):
                 # Text delta
                 if "contentBlockDelta" in event:
                     delta = event["contentBlockDelta"].get("delta", {})
-                    token = delta.get("text", "")
+                    token: str = delta.get("text", "")
                     if token:
                         text += token
                         yield token

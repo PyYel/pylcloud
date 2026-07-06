@@ -176,7 +176,7 @@ class GPT(ABC):
         thinking_allowed: Optional[bool] = None,
         thinking_budget: int = 8000,
         thinking_effort: Literal["low", "medium", "high"] = "low",
-    ) -> Generator[Optional[GPTMessage]]:
+    ) -> Generator[Union[str, Optional[GPTMessage]]]:
         raise NotImplementedError
 
     @abstractmethod

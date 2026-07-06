@@ -33,6 +33,8 @@ database = [
 storage = ["boto3"]
 gpt = [
     "requests",
+    "boto3",
+    "openai"
 ]
 
 [tool.setuptools.packages.find]
