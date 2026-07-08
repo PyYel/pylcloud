@@ -365,6 +365,11 @@ class DatabaseRelationalPostgreSQL(DatabaseRelational):
                 self._rollback()
                 raise
 
+        except psycopg.OperationalError as e:
+            self.logger.error(f"Connection lost during execution: {e}")
+            self.conn = None  # Force a reconnect on the next call
+            raise
+
         except Exception as e:
             self._rollback()
             self.logger.error(f"Error creating table '{table_name}': {e}")
@@ -385,10 +390,17 @@ class DatabaseRelationalPostgreSQL(DatabaseRelational):
                 )
             self._commit()
             self.logger.info(f"Dropped table '{self.schema}.{table_name}'.")
+
+        except psycopg.OperationalError as e:
+            self.logger.error(f"Connection lost during execution: {e}")
+            self.conn = None  # Force a reconnect on the next call
+            raise
+
         except Exception as e:
             self._rollback()
             self.logger.error(f"Failed to drop table '{table_name}': {e}")
             raise
+
 
     def drop_schema(self, schema: str) -> None:
         """Drop a schema (CASCADE) from the current database."""
@@ -404,10 +416,17 @@ class DatabaseRelationalPostgreSQL(DatabaseRelational):
                 )
             self._commit()
             self.logger.info(f"Dropped schema '{schema}'.")
+
+        except psycopg.OperationalError as e:
+            self.logger.error(f"Connection lost during execution: {e}")
+            self.conn = None  # Force a reconnect on the next call
+            raise
+
         except Exception as e:
             self._rollback()
             self.logger.error(f"Error dropping schema '{schema}': {e}")
             raise
+
 
     def describe_database(self) -> list:
         """Return the non-system schemas of the connected database."""
@@ -432,6 +451,11 @@ class DatabaseRelationalPostgreSQL(DatabaseRelational):
                 print("Available databases:", databases)
             self.logger.debug(f"Available databases: {databases}")
             return databases
+
+        except psycopg.OperationalError as e:
+            self.logger.error(f"Connection lost during execution: {e}")
+            self.conn = None  # Force a reconnect on the next call
+            raise
 
         except Exception as e:
             self.logger.error(f"Error listing databases: {e}")
@@ -475,6 +499,11 @@ class DatabaseRelationalPostgreSQL(DatabaseRelational):
                 print("Schemas in database:", schemas)
             self.logger.debug(f"Schemas: {schemas}")
             return schemas
+
+        except psycopg.OperationalError as e:
+            self.logger.error(f"Connection lost during execution: {e}")
+            self.conn = None  # Force a reconnect on the next call
+            raise
 
         except Exception as e:
             self.logger.error(f"Error listing schemas: {e}")
@@ -526,6 +555,11 @@ class DatabaseRelationalPostgreSQL(DatabaseRelational):
                     print(f"No tables found in schema '{self.schema}'.")
             self.logger.debug(f"Tables in '{self.schema}': {tables}")
             return tables
+
+        except psycopg.OperationalError as e:
+            self.logger.error(f"Connection lost during execution: {e}")
+            self.conn = None  # Force a reconnect on the next call
+            raise
 
         except Exception as e:
             self.logger.error(f"Error listing tables: {e}")
@@ -634,6 +668,10 @@ class DatabaseRelationalPostgreSQL(DatabaseRelational):
 
             return rows
 
+        except psycopg.OperationalError as e:
+            self.logger.error(f"Connection lost during execution: {e}")
+            self.conn = None  # Force a reconnect on the next call
+            raise
         except psycopg.Error as e:
             self.logger.error(f"PostgreSQL error during SELECT: {e}")
             raise
@@ -802,6 +840,10 @@ class DatabaseRelationalPostgreSQL(DatabaseRelational):
 
             self._commit()
 
+        except psycopg.OperationalError as e:
+            self.logger.error(f"Connection lost during execution: {e}")
+            self.conn = None  # Force a reconnect on the next call
+            raise
         except Exception as e:
             self._rollback()
             self.logger.error(f"Error updating data in '{table_name}': {e}")
@@ -902,6 +944,10 @@ class DatabaseRelationalPostgreSQL(DatabaseRelational):
 
             self._commit()
 
+        except psycopg.OperationalError as e:
+            self.logger.error(f"Connection lost during execution: {e}")
+            self.conn = None  # Force a reconnect on the next call
+            raise
         except Exception as e:
             self._rollback()
             self.logger.error(f"Error deleting data from '{FROM}': {e}")
@@ -940,6 +986,10 @@ class DatabaseRelationalPostgreSQL(DatabaseRelational):
                 else:
                     return []
 
+        except psycopg.OperationalError as e:
+            self.logger.error(f"Connection lost during execution: {e}")
+            self.conn = None  # Force a reconnect on the next call
+            raise
         except Exception as e:
             self.logger.critical(f"Raw SQL failed: {e}")
             raise
@@ -1026,6 +1076,10 @@ class DatabaseRelationalPostgreSQL(DatabaseRelational):
                         f"Unsupported file type '{ext}'. Only .sql and .json are supported."
                     )
 
+        except psycopg.OperationalError as e:
+            self.logger.error(f"Connection lost during execution: {e}")
+            self.conn = None  # Force a reconnect on the next call
+            raise
         except psycopg.Error as e:
             self._rollback()
             self.logger.error(f"PostgreSQL error executing file '{file_path}': {e}")
