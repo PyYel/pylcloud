@@ -9,7 +9,7 @@ import json
 from openai import OpenAI, AzureOpenAI
 
 from .GPT import GPT, GPTMessage, GPTEmbedding, GPTAgentDetails
-from ....logger import _config_logger
+from ...logger import _config_logger
 
 
 class GPTAzure(GPT):
