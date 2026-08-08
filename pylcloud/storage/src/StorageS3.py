@@ -7,7 +7,7 @@ import mimetypes
 import tempfile
 
 from .Storage import Storage
-from pylcloud import _config_logger
+from ....logger import _config_logger
 
 
 class StorageS3(Storage):

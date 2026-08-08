@@ -6,7 +6,7 @@ from datetime import datetime
 import uuid
 from abc import ABC, abstractmethod
 
-from pylcloud import _config_logger
+from ....logger import _config_logger
 
 
 class Database(ABC):

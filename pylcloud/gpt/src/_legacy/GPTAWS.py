@@ -14,7 +14,7 @@ from collections.abc import Generator
 import heapq
 
 from ..GPT import GPT
-from pylcloud import _config_logger
+from ....logger import _config_logger
 
 
 class GPTAWS(GPT):

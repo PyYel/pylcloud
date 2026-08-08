@@ -12,7 +12,7 @@ from uuid import uuid4
 import boto3
 
 from .GPT import GPT, GPTMessage, GPTEmbedding, GPTAgentDetails
-from pylcloud import _config_logger
+from ....logger import _config_logger
 
 
 class GPTAWS(GPT):

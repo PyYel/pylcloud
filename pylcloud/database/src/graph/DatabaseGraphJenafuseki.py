@@ -5,7 +5,7 @@ from typing import Optional
 from datetime import datetime
 
 from .DatabaseGraph import DatabaseGraph
-from pylcloud import _config_logger
+from ....logger import _config_logger
 
 
 class DatabaseGraphJenafuseki(DatabaseGraph):
