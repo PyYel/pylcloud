@@ -197,7 +197,6 @@ class GPT(ABC):
         max_iterations: int = 10,
     ) -> tuple[Optional[GPTMessage], Optional[GPTAgentDetails]]:
         raise NotImplementedError
-    
 
     def parse_model_output(
         self,

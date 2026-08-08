@@ -36,39 +36,40 @@ api_os.create_index(
 indexes = api_os.describe_database()
 
 
-api_os.send_data(index_name="test", documents=[{"name": "john1", "age": 10}, {"name": "john2", "age": 20}])
+api_os.send_data(
+    index_name="test",
+    documents=[{"name": "john1", "age": 10}, {"name": "john2", "age": 20}],
+)
 
 api_os.delete_data(index_name="test", pairs={"name": "john1"})
 
-time.sleep(1) # time for os indexing
+time.sleep(1)  # time for os indexing
 print([response["_source"] for response in api_os.query_data(index_name="test")])
 
 
 api_os.create_index(
     index_name="test-vect",
-    settings={
-        "index": {
-            "knn": True
-        }
-    },
+    settings={"index": {"knn": True}},
     mappings={
-        "name": {"type": "keyword"}, 
+        "name": {"type": "keyword"},
         "vector": {
             "type": "knn_vector",
             "dimension": 256,
         },
-    }
+    },
 )
 
 
 test_vect = [random.random() for k in range(256)]
 
-api_os.send_data(index_name="test-vect", documents=[{"name": "john1", "vector": test_vect}])
+api_os.send_data(
+    index_name="test-vect", documents=[{"name": "john1", "vector": test_vect}]
+)
 
 time.sleep(1)
 results = api_os.similarity_search(
-    index_name="test-vect", 
-    vector_query=test_vect, 
+    index_name="test-vect",
+    vector_query=test_vect,
     vector_field="vector",
 )
 pprint.pprint([result["_source"] for result in results], depth=2)

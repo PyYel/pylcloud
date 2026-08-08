@@ -401,7 +401,6 @@ class DatabaseRelationalPostgreSQL(DatabaseRelational):
             self.logger.error(f"Failed to drop table '{table_name}': {e}")
             raise
 
-
     def drop_schema(self, schema: str) -> None:
         """Drop a schema (CASCADE) from the current database."""
         if self.conn is None:
@@ -426,7 +425,6 @@ class DatabaseRelationalPostgreSQL(DatabaseRelational):
             self._rollback()
             self.logger.error(f"Error dropping schema '{schema}': {e}")
             raise
-
 
     def describe_database(self) -> list:
         """Return the non-system schemas of the connected database."""

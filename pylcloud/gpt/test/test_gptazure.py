@@ -16,13 +16,17 @@ api = GPTAzure()
 
 # EMBEDDING
 print("\n==================================\nEMBEDDING")
-response = api.return_embedding(model_name="bge-m3-cpu", prompt="this is about computer science")
+response = api.return_embedding(
+    model_name="bge-m3-cpu", prompt="this is about computer science"
+)
 pprint.pprint(response, depth=1)
 
 
 # SIMPLE GENERATION CALL
 print("\n==================================\nRETURN")
-response = api.return_generation(model_name="Qwen2.5-0.5B-Instruct-cpu", user_prompt="hello world")
+response = api.return_generation(
+    model_name="Qwen2.5-0.5B-Instruct-cpu", user_prompt="hello world"
+)
 pprint.pprint(response, depth=1)
 
 
@@ -39,12 +43,7 @@ pprint.pprint(response)
 # AGENT LOOP: dummy RAG example
 print("\n==================================\nAGENT")
 # Note: for MCP, this part should be a ``MCP_SERVER_HOST/tools`` route query
-messages = [
-        {
-            "role": "user",
-            "content": "print who you are"
-        }
-    ]
+messages = [{"role": "user", "content": "print who you are"}]
 
 TOOLS_SPEC = [
     {
@@ -55,14 +54,17 @@ TOOLS_SPEC = [
                 "json": {
                     "type": "object",
                     "properties": {
-                        "kwarg": {"type": "string", "description": "The content to print."},
+                        "kwarg": {
+                            "type": "string",
+                            "description": "The content to print.",
                         },
                     },
-                    "required": ["kwarg"],
-                }
+                },
+                "required": ["kwarg"],
             },
-        }
-    ]
+        },
+    }
+]
 
 model_name = "Qwen2.5-0.5B-Instruct-cpu"
 result, details = api.return_agent(
@@ -71,7 +73,7 @@ result, details = api.return_agent(
     tools=TOOLS_SPEC,
     tool_handler=print,
     system_prompt="You are a helpful assistant with.",
-    messages=messages
+    messages=messages,
 )
 
 pprint.pprint(result)
@@ -93,11 +95,14 @@ print("\n==================================\nCUSTOM MODEL (vLLM)")
 
 # Adds a model to he list of available models
 api.available_models["custom-model-name"] = {
-        "model_id": "Qwen2.5-0.5B-Instruct-cpu", # litellm/vllm model id
-        "thinking": False,
-        "tooling": False
-    }
+    "model_id": "Qwen2.5-0.5B-Instruct-cpu",  # litellm/vllm model id
+    "thinking": False,
+    "tooling": False,
+}
 
-response = api.return_generation(model_name="custom-model-name", user_prompt="you are a custom model hosted on litellm, do you know this tool?")
+response = api.return_generation(
+    model_name="custom-model-name",
+    user_prompt="you are a custom model hosted on litellm, do you know this tool?",
+)
 if response:
     pprint.pprint(response, depth=1)

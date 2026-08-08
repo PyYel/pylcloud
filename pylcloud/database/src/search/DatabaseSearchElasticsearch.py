@@ -12,7 +12,8 @@ warnings.filterwarnings(
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 from .DatabaseSearch import DatabaseSearch
-from ....logger import _config_logger # type: ignore
+from ....logger import _config_logger  # type: ignore
+
 
 class DatabaseSearchElasticsearch(DatabaseSearch):
     """
@@ -129,10 +130,7 @@ class DatabaseSearchElasticsearch(DatabaseSearch):
                 "number_of_replicas": replicas,
             }
 
-        body = {
-            "settings": final_settings,
-            "mappings": final_mappings
-        }
+        body = {"settings": final_settings, "mappings": final_mappings}
 
         try:
             if not self.es.indices.exists(index=index_name):
@@ -142,7 +140,6 @@ class DatabaseSearchElasticsearch(DatabaseSearch):
                 self.logger.info(f"Index '{index_name}' already exists.")
         except Exception as e:
             self.logger.error(f"Could not create index '{index_name}': {e}")
-            
 
     def disconnect_database(self):
         """
@@ -415,9 +412,9 @@ class DatabaseSearchElasticsearch(DatabaseSearch):
                 "bool": {
                     "must": must_conditions,
                     "should": should_conditions,
-                    "filter": []
+                    "filter": [],
                 }
-            }
+            },
         }
 
         if vector_query is not None:
@@ -427,7 +424,7 @@ class DatabaseSearchElasticsearch(DatabaseSearch):
                 "query_vector": vector_query,
                 "k": initial_k,
                 "num_candidates": initial_k * 5,
-                "boost": vector_weight
+                "boost": vector_weight,
             }
 
         # Hybrid text search
@@ -437,7 +434,7 @@ class DatabaseSearchElasticsearch(DatabaseSearch):
                     text_field: {
                         "query": text_query,
                         "fuzziness": "AUTO",
-                        "boost": text_weight
+                        "boost": text_weight,
                     }
                 }
             }
@@ -451,4 +448,3 @@ class DatabaseSearchElasticsearch(DatabaseSearch):
         except Exception as e:
             self.logger.error(f"Hybrid search failed: {str(e)}")
             return []
-

@@ -148,16 +148,8 @@ def dummy_tool_handler(name: str, inputs: dict) -> str:
 
     return f"Unknown tool: {name}"
 
-messages = [
-        {
-            "role": "user",
-            "content": [
-                {
-                    "text": "who are you?"
-                }
-            ]
-        }
-    ]
+
+messages = [{"role": "user", "content": [{"text": "who are you?"}]}]
 
 os.environ["LOG_LEVEL"] = "DEBUG"
 
@@ -168,7 +160,7 @@ result, details = api.return_agent(
     tools=TOOLS_SPEC,
     tool_handler=dummy_tool_handler,
     system_prompt="You are a helpful assistant with access to a knowledge base. Always search before answering.",
-    messages=messages
+    messages=messages,
 )
 
 pprint.pprint(result)

@@ -15,7 +15,7 @@ warnings.filterwarnings(
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 from .DatabaseSearch import DatabaseSearch
-from ....logger import _config_logger # type: ignore
+from ....logger import _config_logger  # type: ignore
 
 
 class DatabaseSearchOpensearch(DatabaseSearch):
@@ -127,7 +127,7 @@ class DatabaseSearchOpensearch(DatabaseSearch):
             )
 
         return self.api_os
-        
+
     def create_index(
         self,
         index_name: str,
@@ -182,23 +182,24 @@ class DatabaseSearchOpensearch(DatabaseSearch):
             }
 
         # Ensure nested "index" key exists if passed a flat dict for settings
-        elif "index" not in resolved_settings and ("number_of_shards" in resolved_settings or "number_of_replicas" in resolved_settings):
+        elif "index" not in resolved_settings and (
+            "number_of_shards" in resolved_settings
+            or "number_of_replicas" in resolved_settings
+        ):
             resolved_settings = {"index": resolved_settings}
 
-        body = {
-            "settings": resolved_settings,
-            "mappings": resolved_mappings
-        }
+        body = {"settings": resolved_settings, "mappings": resolved_mappings}
 
         try:
             if not self.api_os.indices.exists(index=index_name):
                 self.api_os.indices.create(index=index_name, body=body)
-                self.logger.info(f"OpenSearch index '{index_name}' created successfully.")
+                self.logger.info(
+                    f"OpenSearch index '{index_name}' created successfully."
+                )
             else:
                 self.logger.info(f"OpenSearch index '{index_name}' already exists.")
         except Exception as e:
             self.logger.error(f"Error creating OpenSearch index '{index_name}': {e}")
-
 
     def disconnect_database(self):
         """
@@ -455,4 +456,3 @@ class DatabaseSearchOpensearch(DatabaseSearch):
         except Exception as e:
             self.logger.error(f"Error: An error occurred: {e}")
             return []
-

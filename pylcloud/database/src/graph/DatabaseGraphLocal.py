@@ -66,7 +66,11 @@ class DatabaseGraphLocal(DatabaseGraph):
 
         return None
 
-    def connect_database(self, host: str, create_if_missing: bool = True, ):
+    def connect_database(
+        self,
+        host: str,
+        create_if_missing: bool = True,
+    ):
         """
         Loads the graph from a local ".ggraph.json" file into memory.
 
@@ -88,7 +92,11 @@ class DatabaseGraphLocal(DatabaseGraph):
             self.logger.info("Loaded graph from %s", host)
         elif create_if_missing:
             now = datetime.now(timezone.utc).isoformat()
-            self._graph = {"metadata": {"created_at": now, "updated_at": now}, "nodes": {}, "edges": []}
+            self._graph = {
+                "metadata": {"created_at": now, "updated_at": now},
+                "nodes": {},
+                "edges": [],
+            }
             self._save()
             self.logger.info("No graph found at %s, created a new one", host)
         else:
@@ -114,7 +122,9 @@ class DatabaseGraphLocal(DatabaseGraph):
         else:
             self.logger.error(f"Could not save graph, no host provided.")
 
-    def describe_database(self, ) -> Dict[str, Any]:
+    def describe_database(
+        self,
+    ) -> Dict[str, Any]:
         """
         Returns a summary of the graph: file path, node/edge counts,
         distinct labels and edge types.
@@ -122,7 +132,9 @@ class DatabaseGraphLocal(DatabaseGraph):
         nodes = self._graph["nodes"]
         edges = self._graph["edges"]
 
-        labels = sorted({label for n in nodes.values() for label in n.get("labels", [])})
+        labels = sorted(
+            {label for n in nodes.values() for label in n.get("labels", [])}
+        )
         edge_types = sorted({e.get("type") for e in edges if e.get("type") is not None})
 
         return {
@@ -135,14 +147,16 @@ class DatabaseGraphLocal(DatabaseGraph):
             "edge_types": edge_types,
         }
 
-    def query_data(self, node_id: Optional[str] = None,
-                    labels: Optional[List[str]] = None,
-                    properties: Optional[Dict[str, Any]] = None,
-                    edge_type: Optional[str] = None,
-                    source: Optional[str] = None,
-                    target: Optional[str] = None,
-                    limit: Optional[int] = None,
-                    ) -> Dict[str, Any]:
+    def query_data(
+        self,
+        node_id: Optional[str] = None,
+        labels: Optional[List[str]] = None,
+        properties: Optional[Dict[str, Any]] = None,
+        edge_type: Optional[str] = None,
+        source: Optional[str] = None,
+        target: Optional[str] = None,
+        limit: Optional[int] = None,
+    ) -> Dict[str, Any]:
         """
         Simple pattern-matching query over the in-memory graph.
 
@@ -160,28 +174,37 @@ class DatabaseGraphLocal(DatabaseGraph):
 
         if node_id is not None:
             match_nodes = {node_id: nodes[node_id]} if node_id in nodes else {}
-            match_edges = [e for e in edges if e["source"] == node_id or e["target"] == node_id]
+            match_edges = [
+                e for e in edges if e["source"] == node_id or e["target"] == node_id
+            ]
             return {"nodes": deepcopy(match_nodes), "edges": deepcopy(match_edges)}
 
         if edge_type is not None or source is not None or target is not None:
             match_edges = [
-                e for e in edges
+                e
+                for e in edges
                 if (edge_type is None or e.get("type") == edge_type)
                 and (source is None or e["source"] == source)
                 and (target is None or e["target"] == target)
             ]
             if limit is not None:
                 match_edges = match_edges[:limit]
-            involved_ids = {e["source"] for e in match_edges} | {e["target"] for e in match_edges}
+            involved_ids = {e["source"] for e in match_edges} | {
+                e["target"] for e in match_edges
+            }
             match_nodes = {nid: nodes[nid] for nid in involved_ids if nid in nodes}
             return {"nodes": deepcopy(match_nodes), "edges": deepcopy(match_edges)}
 
         if labels is not None or properties is not None:
             match_nodes = {}
             for nid, n in nodes.items():
-                if labels is not None and not set(labels).issubset(set(n.get("labels", []))):
+                if labels is not None and not set(labels).issubset(
+                    set(n.get("labels", []))
+                ):
                     continue
-                if properties is not None and not all(n.get("properties", {}).get(k) == v for k, v in properties.items()):
+                if properties is not None and not all(
+                    n.get("properties", {}).get(k) == v for k, v in properties.items()
+                ):
                     continue
                 match_nodes[nid] = n
                 if limit is not None and len(match_nodes) >= limit:
@@ -192,9 +215,11 @@ class DatabaseGraphLocal(DatabaseGraph):
         result_nodes = dict(list(nodes.items())[:limit]) if limit is not None else nodes
         return {"nodes": deepcopy(result_nodes), "edges": deepcopy(edges)}
 
-    def send_data(self, nodes: Optional[Dict[str, Dict[str, Any]]] = None,
-                   edges: Optional[List[Dict[str, Any]]] = None,
-                   ) -> Dict[str, List[str]]:
+    def send_data(
+        self,
+        nodes: Optional[Dict[str, Dict[str, Any]]] = None,
+        edges: Optional[List[Dict[str, Any]]] = None,
+    ) -> Dict[str, List[str]]:
         """
         Inserts (or upserts, by id) nodes and edges, then overwrites the
         file on disk.
@@ -218,20 +243,25 @@ class DatabaseGraphLocal(DatabaseGraph):
             }
             written_node_ids.append(nid)
 
-        for edge in (edges or []):
+        for edge in edges or []:
             if "source" not in edge or "target" not in edge:
                 raise ValueError("Each edge requires 'source' and 'target' node ids")
-            if edge["source"] not in self._graph["nodes"] or edge["target"] not in self._graph["nodes"]:
+            if (
+                edge["source"] not in self._graph["nodes"]
+                or edge["target"] not in self._graph["nodes"]
+            ):
                 raise ValueError("Edge source/target must reference existing node ids")
 
             eid = edge.get("id") or uuid.uuid4().hex
-            self._graph["edges"].append({
-                "id": eid,
-                "source": edge["source"],
-                "target": edge["target"],
-                "type": edge.get("type"),
-                "properties": dict(edge.get("properties", {})),
-            })
+            self._graph["edges"].append(
+                {
+                    "id": eid,
+                    "source": edge["source"],
+                    "target": edge["target"],
+                    "type": edge.get("type"),
+                    "properties": dict(edge.get("properties", {})),
+                }
+            )
             written_edge_ids.append(eid)
 
         self._graph["metadata"]["updated_at"] = datetime.now(timezone.utc).isoformat()
@@ -239,9 +269,11 @@ class DatabaseGraphLocal(DatabaseGraph):
 
         return {"node_ids": written_node_ids, "edge_ids": written_edge_ids}
 
-    def delete_data(self, node_ids: Optional[List[str]] = None,
-                     edge_ids: Optional[List[str]] = None,
-                     ) -> Dict[str, int]:
+    def delete_data(
+        self,
+        node_ids: Optional[List[str]] = None,
+        edge_ids: Optional[List[str]] = None,
+    ) -> Dict[str, int]:
         """
         Deletes nodes by id (cascading to any edges touching them) and/or
         edges by id, then overwrites the file on disk.
@@ -257,7 +289,8 @@ class DatabaseGraphLocal(DatabaseGraph):
                     deleted_nodes += 1
             before = len(self._graph["edges"])
             self._graph["edges"] = [
-                e for e in self._graph["edges"]
+                e
+                for e in self._graph["edges"]
                 if e["source"] not in node_id_set and e["target"] not in node_id_set
             ]
             deleted_edges += before - len(self._graph["edges"])
@@ -265,7 +298,9 @@ class DatabaseGraphLocal(DatabaseGraph):
         if edge_ids:
             edge_id_set = set(edge_ids)
             before = len(self._graph["edges"])
-            self._graph["edges"] = [e for e in self._graph["edges"] if e["id"] not in edge_id_set]
+            self._graph["edges"] = [
+                e for e in self._graph["edges"] if e["id"] not in edge_id_set
+            ]
             deleted_edges += before - len(self._graph["edges"])
 
         self._graph["metadata"]["updated_at"] = datetime.now(timezone.utc).isoformat()
@@ -273,12 +308,14 @@ class DatabaseGraphLocal(DatabaseGraph):
 
         return {"deleted_nodes": deleted_nodes, "deleted_edges": deleted_edges}
 
-    def update_data(self, node_id: Optional[str] = None,
-                     edge_id: Optional[str] = None,
-                     labels: Optional[List[str]] = None,
-                     properties: Optional[Dict[str, Any]] = None,
-                     replace: bool = False,
-                     ) -> bool:
+    def update_data(
+        self,
+        node_id: Optional[str] = None,
+        edge_id: Optional[str] = None,
+        labels: Optional[List[str]] = None,
+        properties: Optional[Dict[str, Any]] = None,
+        replace: bool = False,
+    ) -> bool:
         """
         Updates a single node or edge's labels/properties, then overwrites
         the file on disk.
@@ -294,14 +331,22 @@ class DatabaseGraphLocal(DatabaseGraph):
             if labels is not None:
                 node["labels"] = list(labels)
             if properties is not None:
-                node["properties"] = dict(properties) if replace else {**node.get("properties", {}), **properties}
+                node["properties"] = (
+                    dict(properties)
+                    if replace
+                    else {**node.get("properties", {}), **properties}
+                )
 
         elif edge_id is not None:
             edge = next((e for e in self._graph["edges"] if e["id"] == edge_id), None)
             if edge is None:
                 raise KeyError(f"No edge with id {edge_id}")
             if properties is not None:
-                edge["properties"] = dict(properties) if replace else {**edge.get("properties", {}), **properties}
+                edge["properties"] = (
+                    dict(properties)
+                    if replace
+                    else {**edge.get("properties", {}), **properties}
+                )
 
         else:
             raise ValueError("update_data requires node_id or edge_id")

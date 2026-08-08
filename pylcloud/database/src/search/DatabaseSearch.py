@@ -22,10 +22,7 @@ class DatabaseSearch(Database):
 
     @abstractmethod
     def connect_database(
-        self, 
-        host: str = "127.0.0.1", 
-        user: str = "user", 
-        password: str = "password"
+        self, host: str = "127.0.0.1", user: str = "user", password: str = "password"
     ):
         raise NotImplementedError
 
@@ -46,7 +43,7 @@ class DatabaseSearch(Database):
         replicas: int = 1,
     ):
         raise NotImplementedError
-    
+
     @abstractmethod
     def drop_index(self, index_name: str):
         raise NotImplementedError
@@ -61,8 +58,6 @@ class DatabaseSearch(Database):
         should_pairs: list[dict[str, str]] = [],
         k: int = 5,
         *args,
-        **kwargs
+        **kwargs,
     ):
         raise NotImplementedError
-
-
