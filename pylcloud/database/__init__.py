@@ -10,3 +10,4 @@ from .src.relational.DatabaseRelationalPostgreSQL import DatabaseRelationalPostg
 
 from .src.graph.DatabaseGraphJenafuseki import DatabaseGraphJenafuseki
 from .src.graph.DatabaseGraphNeo4j import DatabaseGraphNeo4j
+from .src.graph.DatabaseGraphLocal import DatabaseGraphLocal
