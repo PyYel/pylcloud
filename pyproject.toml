@@ -13,7 +13,7 @@ authors = [
 ]
 dependencies = [
     "tqdm",
-    "python-dotenv==1.0.1",
+    "python-dotenv>=1.0.0",
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
