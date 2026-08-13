@@ -7,7 +7,7 @@ from typing import Optional, Union, List, Dict
 from urllib.parse import urlparse, parse_qs
 
 from .DatabaseSearch import DatabaseSearch
-from ....logger import _config_logger  # type: ignore
+from logger import _config_logger  # type: ignore
 
 
 class DatabaseSearchS3Vector(DatabaseSearch):

@@ -6,7 +6,7 @@ from pathlib import Path
 import mimetypes
 import tempfile
 
-from ...logger import _config_logger
+from logger import _config_logger
 
 
 class Storage(ABC):

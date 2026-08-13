@@ -4,7 +4,7 @@ import os
 from typing import Union, Optional
 
 from .DatabaseRelational import DatabaseRelational
-from ....logger import _config_logger
+from logger import _config_logger
 
 
 class DatabaseRelationalSQLite(DatabaseRelational):

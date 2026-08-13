@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .DatabaseGraph import DatabaseGraph
-from ....logger import _config_logger
+from logger import _config_logger
 
 
 class DatabaseGraphLocal(DatabaseGraph):

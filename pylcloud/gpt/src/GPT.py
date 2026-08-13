@@ -18,7 +18,7 @@ from typing import (
 from io import BytesIO
 import re
 
-from ...logger import _config_logger
+from logger import _config_logger
 
 
 class GPTMessage(TypedDict):
