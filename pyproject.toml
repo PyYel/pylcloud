@@ -29,7 +29,7 @@ database = [
 mysql = ["mysql-connector-python"]
 postgres = ["psycopg[binary]>=3.1","botocore[crt]","boto3"] # boto/botocore[crt] for aws rds
 elasticsearch = ["elasticsearch"]
-opensearch = ["opensearch-py","botocore[crt]","boto3"] # boto/botocore[crt] for aws opensearch
+opensearch = ["opensearch-py","botocore[crt]","boto3","requests-aws4auth"] # boto/botocore[crt] for aws opensearch
 # S3 storage dependencies
 storage = [
     "boto3"
