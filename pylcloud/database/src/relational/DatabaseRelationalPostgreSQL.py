@@ -9,7 +9,7 @@ from psycopg.rows import dict_row
 import boto3
 
 from .DatabaseRelational import DatabaseRelational
-from logger import _config_logger
+from pylcloud.logger import _config_logger
 
 
 class DatabaseRelationalPostgreSQL(DatabaseRelational):

@@ -4,7 +4,7 @@ import json
 from mysql import connector
 
 from .DatabaseRelational import DatabaseRelational
-from logger import _config_logger
+from pylcloud.logger import _config_logger
 
 
 class DatabaseRelationalMySQL(DatabaseRelational):

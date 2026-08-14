@@ -6,7 +6,7 @@ from io import BytesIO
 import requests
 
 from .GPT import GPT
-from logger import _config_logger
+from pylcloud.logger import _config_logger
 
 
 class GPTServer(GPT):

@@ -4,7 +4,7 @@ import boto3
 from concurrent.futures import ThreadPoolExecutor
 
 from .Storage import Storage
-from logger import _config_logger
+from pylcloud.logger import _config_logger
 
 
 class StorageMinIO(Storage):
