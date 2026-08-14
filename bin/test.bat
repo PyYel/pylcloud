@@ -43,7 +43,7 @@ echo %COLOR_GREEN%Package manager installed successfully%COLOR_RESET%
 REM Install package in editable mode
 echo:
 echo %COLOR_BLUE%Installing packages in editable mode...%COLOR_RESET%
-uv pip install -e . --quiet
+pip install ".[all]" --quiet
 if errorlevel 1 (
     echo %COLOR_RED%ERROR: Failed to install package%COLOR_RESET%
     pause
@@ -61,7 +61,7 @@ set TEST_COUNT=0
 set FAILED_COUNT=0
 set SUCCESS_COUNT=0
 
-for /r "pylcloud" %%f in (main.py) do (
+for /r "pylai" %%f in (main.py) do (
     set "filepath=%%f"
     REM Check if file is in a test folder
     echo !filepath! | findstr /i "\\test\\" >nul
