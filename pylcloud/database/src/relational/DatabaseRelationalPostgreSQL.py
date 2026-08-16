@@ -973,7 +973,7 @@ class DatabaseRelationalPostgreSQL(DatabaseRelational):
             self.connect_database(self.database, self.user, self.password)
 
         try:
-            self.logger.warning(f"Running raw SQL: {" ".join(SQL.split())}")
+            self.logger.warning(f"Running raw SQL: {' '.join(SQL.split())}")
 
             with self.conn.cursor(row_factory=dict_row) as cur:
                 cur.execute(SQL, VALUES or ())
