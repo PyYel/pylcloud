@@ -179,6 +179,7 @@ class DatabaseRelationalPostgreSQL(DatabaseRelational):
         database: str = "app_database",
         schema: str = "app_schema",
         user: str = "app_user",
+        password: Optional[str] = None,
         master_user: str = "postgres",
         master_password: Optional[str] = "password",
     ) -> None:
@@ -244,16 +245,19 @@ class DatabaseRelationalPostgreSQL(DatabaseRelational):
                 " EXCEPTION WHEN duplicate_object THEN NULL; END $$;"
             ).format(user=sql.Identifier(user))
         )
+        
         if iam_mode:
             _run(sql.SQL("GRANT rds_iam TO {user};").format(user=sql.Identifier(user)))
-
-        # 5. Tighten public schema permissions
-        _run(sql.SQL("REVOKE CREATE ON SCHEMA public FROM PUBLIC;"))
-        _run(
-            sql.SQL("REVOKE ALL ON DATABASE {db} FROM PUBLIC;").format(
-                db=sql.Identifier(database)
-            )
-        )
+        else:
+            if password:
+                _run(
+                    sql.SQL("ALTER ROLE {user} WITH PASSWORD {password};").format(
+                        user=sql.Identifier(user),
+                        password=sql.Literal(password)
+                    )
+                )
+            else:
+                self.logger.warning("No app_password provided for local auth!")
 
         # 6. Create application schema
         _run(
