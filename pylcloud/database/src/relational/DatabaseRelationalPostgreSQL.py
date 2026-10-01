@@ -5,6 +5,7 @@ from typing import Union, Optional, Any
 import psycopg
 from psycopg import sql, OperationalError
 from psycopg.rows import dict_row
+from psycopg.types.json import Json
 
 import boto3
 
@@ -723,7 +724,7 @@ class DatabaseRelationalPostgreSQL(DatabaseRelational):
                 insert_sql = sql.SQL(
                     "INSERT INTO {table} ({cols}) VALUES ({vals});"
                 ).format(table=table_ident, cols=columns, vals=placeholders)
-                cur.execute(insert_sql, list(kwargs.values()))
+                cur.execute(insert_sql, [Json(v) if isinstance(v, (dict, list)) else v for v in kwargs.values()])
 
             self._commit()
             self.logger.debug(f"INSERT into '{table_name}': {list(kwargs.keys())}")
@@ -772,7 +773,7 @@ class DatabaseRelationalPostgreSQL(DatabaseRelational):
                 set_clause = sql.SQL(", ").join(
                     sql.SQL("{col} = %s").format(col=sql.Identifier(k)) for k in kwargs
                 )
-                set_values = list(kwargs.values())
+                set_values = [Json(v) if isinstance(v, (dict, list)) else v for v in kwargs.values()] # for jsonb field
 
                 # --- WHERE clause ---
                 where_composable: Optional[sql.Composable] = None
