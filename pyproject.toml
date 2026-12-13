@@ -24,12 +24,13 @@ classifiers = [
 all = ["pylcloud[database,storage,gpt]"]
 # DB dependencies
 database = [
-    "pylcloud[mysql,postgres,elasticsearch,opensearch]"
+    "pylcloud[mysql,postgres,elasticsearch,opensearch,neo4j]"
 ]
 mysql = ["mysql-connector-python"]
 postgres = ["psycopg[binary]>=3.1","botocore[crt]","boto3"] # boto/botocore[crt] for aws rds
 elasticsearch = ["elasticsearch"]
 opensearch = ["opensearch-py","botocore[crt]","boto3","requests-aws4auth"] # boto/botocore[crt] for aws opensearch
+neo4j = ["neo4j"]
 # S3 storage dependencies
 storage = [
     "boto3"

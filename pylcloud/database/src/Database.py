@@ -1,12 +1,11 @@
 import os, sys
 import hashlib
 import logging
-from typing import Optional, List
+from typing import Optional, List, Sequence, Union
 from datetime import datetime
 import uuid
 from abc import ABC, abstractmethod
 
-from pylcloud.logger import _config_logger
 
 
 class Database(ABC):
@@ -15,69 +14,95 @@ class Database(ABC):
     """
 
     def __init__(self, *args, **kwargs):
-        """
+        """ 
         Defines common methods for all Database modules.
 
 
         """
         super().__init__()
 
-        # Default logger fallback
-        self.logger = _config_logger(
-            logs_name="Database",
-            logs_output="console",
-        )
-
         return None
 
     @abstractmethod
-    def connect_database(self, *args, **kwargs):
-        """
+    def connect(self, *args, **kwargs):
+        """ 
         Creates a connector object. Should be a pool for better scalability.
         """
         raise NotImplementedError
 
     @abstractmethod
-    def delete_data(self, *args, **kwargs):
+    def create(self, *args, **kwargs):
+        """
+        Injects data into the DB by creating new entry/record/document.
+        """
+        raise NotImplementedError
+    
+    @abstractmethod
+    def delete(self, *args, **kwargs):
         """
         Deletes matching entries/records/documents from the DB.
         """
         raise NotImplementedError
 
     @abstractmethod
-    def describe_database(self, *args, **kwargs):
+    def describe(self, *args, **kwargs):
         """
         High level database description.
         """
         raise NotImplementedError
 
     @abstractmethod
-    def disconnect_database(self, *args, **kwargs):
-        """
+    def disconnect(self, *args, **kwargs):
+        """ 
         Should close all opened connection to the DB.
         """
         raise NotImplementedError
 
     @abstractmethod
-    def query_data(self, *args, **kwargs):
+    def read(self, *args, **kwargs):
         """
         Retreives matching entries/records/documents from the DB.
         """
         raise NotImplementedError
 
     @abstractmethod
-    def send_data(self, *args, **kwargs):
-        """
-        Injects data into the DB by creating new entry/record/document.
-        """
-        raise NotImplementedError
-
-    @abstractmethod
-    def update_data(self, *args, **kwargs):
+    def update(self, *args, **kwargs):
         """
         Updates the values of existing records matching the query.
         """
         raise NotImplementedError
+
+    @staticmethod
+    def _split_names(names: Union[str, Sequence[str]]) -> list[str]:
+        """A name, a comma separated string of names, or a list of those -> a flat list of names."""
+        items = [names] if isinstance(names, str) else list(names)
+        return [part.strip() for item in items for part in str(item).split(",") if part.strip()]
+
+    def _parse_order_by(
+        self, order_by: Union[str, Sequence[str], None]
+    ) -> list[tuple[str, bool]]:
+        """``"col"``, ``"col DESC"`` or ``"-col"`` -> a list of ``(name, is_descending)``."""
+        orders = []
+        for item in self._split_names(order_by) if order_by else []:
+            descending = item.startswith("-")
+            name = item.lstrip("-").strip()
+            parts = name.rsplit(None, 1)
+            if len(parts) == 2 and parts[1].upper() in ("ASC", "DESC"):
+                name, descending = parts[0], parts[1].upper() == "DESC"
+            orders.append((name, descending))
+        return orders
+
+    def _sort_records(
+        self, records: list[dict], order_by: Union[str, Sequence[str], None]
+    ) -> list[dict]:
+        """Client side ORDER BY, for backends that can't sort. Missing values go last when ascending."""
+        for name, descending in reversed(self._parse_order_by(order_by)):
+            records = sorted(
+                records,
+                key=lambda r: (r.get(name) is None, r.get(name)),
+                reverse=descending,
+            )
+        return records
 
     def _hash_content(
         self, content: str, prefixes: List[str] = [], algo: str = "md5"

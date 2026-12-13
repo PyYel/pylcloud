@@ -11,13 +11,13 @@ DATABASE_DIR_PATH = os.path.dirname(os.path.dirname(__file__))
 if __name__ == "__main__":
     sys.path.append(os.path.dirname(DATABASE_DIR_PATH))
 
-from database import DatabaseSearchOpensearch
+from database import DatabaseSearch
 
 load_dotenv(os.path.join(DATABASE_DIR_PATH, "src", "search", ".env"))
 
 
 # Read write prod user
-api_os = DatabaseSearchOpensearch(
+api_os = DatabaseSearch(
     host="https://localhost:9200",
     user=os.getenv("OPENSEARCH_USER", ""),
     password=os.getenv("OPENSEARCH_PASSWORD", ""),

@@ -8,11 +8,11 @@ if __name__ == "__main__":
 
 load_dotenv(os.path.join(os.path.dirname(os.path.dirname(DATABASE_DIR_PATH)), ".env"))
 
-from database import DatabaseRelationalPostgreSQL
+from database import DatabaseSQL
 
 # Test import and init
 if "local" in sys.argv:
-    db = DatabaseRelationalPostgreSQL(
+    db = DatabaseSQL(
         host="localhost",
         schema="public",
         user="admin",
@@ -32,7 +32,7 @@ if "local" in sys.argv:
 
 if "aws" in sys.argv:
     # Direct connect as root
-    # db = DatabaseRelationalPostgreSQL(schema_name=os.getenv("RDS_SCHEMA", ""),
+    # db = DatabaseSQL(schema_name=os.getenv("RDS_SCHEMA", ""),
     #                         host=os.getenv("RDS_HOST", ""),
     #                         user=os.getenv("RDS_USER", ""),
     #                         password=os.getenv("RDS_PASSWORD"),
@@ -46,7 +46,7 @@ if "aws" in sys.argv:
     # db.list_schemas(display=True)
 
     # Standard connect for AWS RDS using IAM User auth
-    db = DatabaseRelationalPostgreSQL(
+    db = DatabaseSQL(
         schema_name="test-db",
         host=os.getenv("RDS_HOST", ""),
         user="RDSUser",  # For an existing IAM user named 'RDSUser'

@@ -11,13 +11,13 @@ DATABASE_DIR_PATH = os.path.dirname(os.path.dirname(__file__))
 if __name__ == "__main__":
     sys.path.append(os.path.dirname(DATABASE_DIR_PATH))
 
-from database import DatabaseSearchElasticsearch
+from database import DatabaseSearch
 
 load_dotenv(os.path.join(DATABASE_DIR_PATH, "src", "search", ".env"))
 
 
 # Read write prod user
-api_es = DatabaseSearchElasticsearch(
+api_es = DatabaseSearch(
     host="http://localhost:9200",
     user=os.getenv("ELASTICSEARCH_USER", ""),
     password=os.getenv("ELASTICSEARCH_PASSWORD", ""),
